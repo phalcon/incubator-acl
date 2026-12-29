@@ -431,7 +431,7 @@ class Database extends AbstractAdapter
      * @param array  $parameters
      * @return bool
      */
-    public function isAllowed($role, $component, string $access, array $parameters = null): bool
+    public function isAllowed($role, $component, string $access, ?array $parameters = null): bool
     {
         $sql = implode(
             ' ',
@@ -468,7 +468,41 @@ class Database extends AbstractAdapter
             ]
         );
 
-        return (bool)$row[0];
+        if($row && count($row) > 0)
+            return (bool)$row[0];
+
+        return false;
+    }
+
+    /**
+     * Returns the directly inherited roles, the same ones that isAllowed() checks.
+     * With a role name it returns a list of role names, and without one
+     * it returns the lists of all roles, indexed by role name.
+     *
+     * @param string $roleName
+     * @return array
+     */
+    public function getInheritedRoles(string $roleName = ''): array
+    {
+        $sql = "SELECT roles_name, roles_inherit FROM {$this->rolesInherits}";
+        $params = [];
+
+        if ($roleName !== '') {
+            $sql .= ' WHERE roles_name = ?';
+            $params[] = $roleName;
+        }
+
+        $inheritedRoles = [];
+        $rows = $this->connection->fetchAll($sql, DbEnum::FETCH_ASSOC, $params);
+        foreach ($rows as $row) {
+            $inheritedRoles[$row['roles_name']][] = $row['roles_inherit'];
+        }
+
+        if ($roleName !== '') {
+            return array_merge(...array_values($inheritedRoles));
+        }
+
+        return $inheritedRoles;
     }
 
     /**
