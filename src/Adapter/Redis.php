@@ -46,7 +46,7 @@ class Redis extends AbstractAdapter
      *
      * @param \Redis|null $redis
      */
-    public function __construct(\Redis $redis = null)
+    public function __construct(?\Redis $redis = null)
     {
         $this->redis = $redis;
     }
@@ -356,7 +356,7 @@ class Redis extends AbstractAdapter
      * @param array  $parameters
      * @return bool
      */
-    public function isAllowed($role, $component, $access, array $parameters = null): bool
+    public function isAllowed($role, $component, $access, ?array $parameters = null): bool
     {
         if ($this->redis->sIsMember("accessList:$role:$component:" . AclEnum::ALLOW, $access)) {
             return true;

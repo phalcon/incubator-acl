@@ -330,7 +330,7 @@ class Mongo extends AbstractAdapter
      * @param array    $parameters
      * @return boolean
      */
-    public function isAllowed($role, $component, $access, array $parameters = null): bool
+    public function isAllowed($role, $component, $access, ?array $parameters = null): bool
     {
         $accessList = $this->getCollection('accessList');
 
